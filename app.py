@@ -64,8 +64,6 @@ input::placeholder,textarea::placeholder { color:#52666A !important; opacity:1 !
 div[data-testid="stVerticalBlockBorderWrapper"] { background:rgba(222,225,221,.95) !important; border:1px solid #99AEAD !important; border-radius:14px !important; }
 a { color:#2F575D !important; font-weight:800 !important; text-decoration:underline !important; }
 hr { border-color:#99AEAD !important; }
-</style>
-
 /* Readability overrides: Streamlit alerts, login form and all small UI copy */
 [data-testid="stAlert"], [data-testid="stAlert"] > div,
 [data-testid="stAlert"] [data-testid="stAlertContent"],
@@ -103,7 +101,7 @@ hr { border-color:#99AEAD !important; }
 .supplyiq-login-subtitle { color:#28363D !important; font-size:19px !important; line-height:1.5 !important; font-weight:800 !important; text-align:center; }
 [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * { font-size:18px !important; font-weight:900 !important; }
 [data-testid="stMetricValue"] * { font-size:30px !important; }
-
+</style>
 """, unsafe_allow_html=True)
 
 if "user" not in st.session_state:
