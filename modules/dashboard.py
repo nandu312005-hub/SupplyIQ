@@ -1,6 +1,10 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+
+# Ensure every dashboard chart uses a readable light canvas and high-contrast labels.
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#2563eb", "#0d9488", "#f59e0b", "#8b5cf6", "#e11d48", "#0891b2"]
 from sqlalchemy import text
 from modules.db import get_engine
 from werkzeug.security import generate_password_hash
