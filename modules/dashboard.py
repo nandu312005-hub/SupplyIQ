@@ -4,10 +4,29 @@ import plotly.express as px
 
 # Ensure every dashboard chart uses a readable light canvas and high-contrast labels.
 px.defaults.template = "plotly_white"
-px.defaults.color_discrete_sequence = ["#2563eb", "#0d9488", "#f59e0b", "#8b5cf6", "#e11d48", "#0891b2"]
+px.defaults.color_discrete_sequence = ["#6D9197", "#658B6F", "#2F575D", "#99AEAD", "#28363D", "#C4CDC1"]
 from sqlalchemy import text
 from modules.db import get_engine
 from werkzeug.security import generate_password_hash
+
+
+def show_chart(fig):
+    """Render Plotly charts using the SupplyIQ slate-and-sage palette."""
+    fig.update_layout(
+        template="plotly_white",
+        paper_bgcolor="#DEE1DD",
+        plot_bgcolor="#DEE1DD",
+        font=dict(color="#28363D", family="Arial, sans-serif", size=13),
+        title=dict(font=dict(color="#2F575D", size=18)),
+        legend=dict(font=dict(color="#28363D")),
+        margin=dict(l=18, r=18, t=55, b=18),
+        colorway=["#6D9197", "#658B6F", "#2F575D", "#99AEAD", "#28363D", "#C4CDC1"],
+    )
+    fig.update_xaxes(title_font=dict(color="#2F575D"), tickfont=dict(color="#28363D"),
+                     gridcolor="#C4CDC1", zerolinecolor="#99AEAD")
+    fig.update_yaxes(title_font=dict(color="#2F575D"), tickfont=dict(color="#28363D"),
+                     gridcolor="#C4CDC1", zerolinecolor="#99AEAD")
+    st.plotly_chart(fig, use_container_width=True)
 
 ROLE_LABELS = {
     "super_admin": "Super Admin",
@@ -276,13 +295,13 @@ def render_analytics():
         c1,c2=st.columns(2)
         with c1:
             fig=px.bar(products.sort_values("stock"),x="name",y="stock",color="category",title="1. Available inventory by product",hover_data=["reorder_level"])
-            fig.add_hline(y=0,line_dash="dot"); st.plotly_chart(fig,use_container_width=True)
+            fig.add_hline(y=0,line_dash="dot"); show_chart(fig)
             if not low.empty: st.info(f"Insight: {len(low)} of {len(products)} products are at or below their reorder point. Prioritise replenishment for {', '.join(low.name.head(3))}.")
             else: st.success("Insight: All products are currently above their reorder points.")
         with c2:
             health=products.assign(stock_health=products.apply(lambda r:"Reorder now" if r.stock<=r.reorder_level else "Healthy",axis=1)).groupby("stock_health").size().reset_index(name="products")
             fig=px.pie(health,names="stock_health",values="products",hole=.5,title="2. Inventory health split")
-            st.plotly_chart(fig,use_container_width=True)
+            show_chart(fig)
             st.info(f"Insight: {len(low)} SKUs need attention; review reorder quantities and supplier lead times to reduce stockout risk.")
     if not orders.empty:
         orders["created_at"]=pd.to_datetime(orders["created_at"])
@@ -290,22 +309,22 @@ def render_analytics():
         c3,c4=st.columns(2)
         with c3:
             fig=px.line(trend,x="month",y="orders",markers=True,title="3. Monthly customer order volume")
-            st.plotly_chart(fig,use_container_width=True)
+            show_chart(fig)
             peak=trend.loc[trend.orders.idxmax()]
             st.info(f"Insight: The busiest month in this dataset is {peak.month} with {int(peak.orders)} orders. Use this pattern when planning inventory.")
         with c4:
             fig=px.area(trend,x="month",y="revenue",title="4. Monthly order value trend")
-            st.plotly_chart(fig,use_container_width=True)
+            show_chart(fig)
             st.info(f"Insight: Recorded customer order value is ₹{revenue:,.2f}. Compare monthly peaks with stock availability before promotions.")
         status_counts=orders.groupby("order_status").size().reset_index(name="orders")
         fig=px.pie(status_counts,names="order_status",values="orders",hole=.45,title="5. Customer order status mix")
-        st.plotly_chart(fig,use_container_width=True)
+        show_chart(fig)
         delayed=orders[orders.order_status.isin(["Placed","Processing","Dispatched"])]
         st.info(f"Insight: {len(delayed)} orders remain in progress. Keep expected delivery dates current so customers can plan around dispatch.")
     else: st.info("Order trend charts will populate after customers place orders.")
     if not suppliers.empty:
         fig=px.bar(suppliers.sort_values("lead_time_days"),x="name",y="lead_time_days",color="rating",title="6. Supplier lead-time comparison",hover_data=["rating"])
-        st.plotly_chart(fig,use_container_width=True)
+        show_chart(fig)
         fastest=suppliers.loc[suppliers.lead_time_days.idxmin()]
         st.info(f"Insight: {fastest['name']} has the shortest recorded lead time ({int(fastest.lead_time_days)} days). Consider lead time as well as rating when selecting a replenishment partner.")
     else: st.info("Supplier comparison will appear after suppliers are registered.")
