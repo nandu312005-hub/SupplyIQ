@@ -30,6 +30,19 @@ def render_dashboard(user):
         render_customer(user)
 
 def render_super_admin():
+    st.subheader("Super Admin control centre")
+    platform_tab, inventory_tab, analytics_tab = st.tabs(
+        ["Platform administration", "Inventory management", "Analytics dashboard"]
+    )
+    with platform_tab:
+        render_super_admin_platform()
+    with inventory_tab:
+        render_operations()
+    with analytics_tab:
+        render_analytics()
+
+
+def render_super_admin_platform():
     st.subheader("Platform administration")
     users = query_df("SELECT id, company_name, full_name, email, role, is_active, created_at FROM users ORDER BY created_at DESC")
     a, b, c, d = st.columns(4)
