@@ -101,6 +101,61 @@ hr { border-color:#99AEAD !important; }
 .supplyiq-login-subtitle { color:#28363D !important; font-size:19px !important; line-height:1.5 !important; font-weight:800 !important; text-align:center; }
 [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * { font-size:18px !important; font-weight:900 !important; }
 [data-testid="stMetricValue"] * { font-size:30px !important; }
+
+/* FINAL INPUT VISIBILITY FIX — force light fields and dark entered values */
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stTextArea"] textarea,
+div[data-baseweb="input"] input,
+div[data-baseweb="textarea"] textarea,
+input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
+    background-color:#DEE1DD !important;
+    color:#28363D !important;
+    -webkit-text-fill-color:#28363D !important;
+    caret-color:#28363D !important;
+    font-size:17px !important;
+    font-weight:800 !important;
+    opacity:1 !important;
+    border:0 !important;
+}
+[data-testid="stTextInput"] div[data-baseweb="input"],
+[data-testid="stNumberInput"] div[data-baseweb="input"],
+[data-testid="stTextArea"] div[data-baseweb="textarea"],
+div[data-baseweb="input"],
+div[data-baseweb="textarea"] {
+    background-color:#DEE1DD !important;
+    border:2px solid #6D9197 !important;
+    border-radius:9px !important;
+    box-shadow:none !important;
+}
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder,
+input::placeholder, textarea::placeholder {
+    color:#52666A !important;
+    -webkit-text-fill-color:#52666A !important;
+    opacity:1 !important;
+    font-weight:650 !important;
+}
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+    background-color:#DEE1DD !important;
+    border:2px solid #6D9197 !important;
+}
+[data-testid="stSelectbox"] div[data-baseweb="select"] *,
+[data-testid="stMultiSelect"] div[data-baseweb="select"] * {
+    color:#28363D !important;
+    -webkit-text-fill-color:#28363D !important;
+    font-size:16px !important;
+    font-weight:800 !important;
+    opacity:1 !important;
+}
+[data-testid="stTextInput"] input:focus,
+[data-testid="stNumberInput"] input:focus,
+[data-testid="stTextArea"] textarea:focus {
+    background-color:#DEE1DD !important;
+    outline:2px solid #658B6F !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
