@@ -171,11 +171,18 @@ def render_operations():
             adjustment = st.number_input("New quantity", min_value=0, step=1)
             if st.button("Save stock quantity"):
                 with get_engine().begin() as conn:
-                    conn.execute(text("""INSERT INTO inventory (product_id,warehouse,quantity)
-                        VALUES (:pid,:warehouse,:qty)
-                        ON DUPLICATE KEY UPDATE quantity=:qty"""),
-                        {"pid":product_options[selected_product],"warehouse":warehouse_name.strip(),
-                         "qty":int(adjustment)})
+                    pid = product_options[selected_product]
+                    warehouse = warehouse_name.strip() or "Main Warehouse"
+                    existing = conn.execute(text("""SELECT id FROM inventory
+                        WHERE product_id=:pid AND warehouse=:warehouse LIMIT 1"""),
+                        {"pid":pid,"warehouse":warehouse}).scalar()
+                    if existing:
+                        conn.execute(text("UPDATE inventory SET quantity=:qty WHERE id=:id"),
+                                     {"qty":int(adjustment),"id":existing})
+                    else:
+                        conn.execute(text("""INSERT INTO inventory (product_id,warehouse,quantity)
+                            VALUES (:pid,:warehouse,:qty)"""),
+                            {"pid":pid,"warehouse":warehouse,"qty":int(adjustment)})
                 st.success("Inventory updated.")
                 st.rerun()
             if not low_stock.empty:
