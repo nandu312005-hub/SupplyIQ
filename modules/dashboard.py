@@ -152,6 +152,19 @@ def render_operations():
                 except Exception as exc:
                     st.error("Could not save product. Check that the SKU is unique.")
     with supplier_tab:
+        st.markdown("#### Existing suppliers")
+        if suppliers.empty:
+            st.info("No suppliers have been added yet.")
+        else:
+            supplier_view = suppliers[[
+                "name", "contact_email", "phone", "city",
+                "lead_time_days", "rating"
+            ]].copy()
+            st.dataframe(supplier_view, use_container_width=True, hide_index=True)
+            st.caption(f"{len(suppliers)} supplier(s) currently registered")
+
+        st.divider()
+        st.markdown("#### Add a new supplier")
         with st.form("add_supplier_form", clear_on_submit=True):
             supplier_name = st.text_input("Supplier name")
             supplier_email = st.text_input("Contact email")
