@@ -2,8 +2,12 @@ import os
 import streamlit as st
 from sqlalchemy import create_engine, text
 
+@st.cache_resource
 def get_engine():
-    url = st.secrets.get("DATABASE_URL", os.getenv("DATABASE_URL", ""))
+    try:
+        url = st.secrets.get("DATABASE_URL", os.getenv("DATABASE_URL", ""))
+    except Exception:
+        url = os.getenv("DATABASE_URL", "")
     if not url:
         st.error("Database is not configured. Add DATABASE_URL to .streamlit/secrets.toml.")
         st.stop()
@@ -28,6 +32,7 @@ def init_db():
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(180) NOT NULL,
             contact_email VARCHAR(255),
+            phone VARCHAR(40),
             city VARCHAR(100),
             lead_time_days INT DEFAULT 0,
             rating DECIMAL(3,2) DEFAULT 0,
@@ -39,7 +44,8 @@ def init_db():
             name VARCHAR(180) NOT NULL,
             category VARCHAR(100),
             unit_price DECIMAL(12,2) DEFAULT 0,
-            reorder_level INT DEFAULT 0
+            reorder_level INT DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )""",
         """CREATE TABLE IF NOT EXISTS inventory (
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -47,7 +53,18 @@ def init_db():
             warehouse VARCHAR(120) NOT NULL,
             quantity INT NOT NULL DEFAULT 0,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_product_warehouse (product_id, warehouse),
             FOREIGN KEY (product_id) REFERENCES products(id)
+        )""",
+        """CREATE TABLE IF NOT EXISTS purchase_orders (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            supplier_id BIGINT NOT NULL,
+            po_number VARCHAR(40) NOT NULL UNIQUE,
+            status VARCHAR(30) NOT NULL DEFAULT 'Draft',
+            expected_date DATE NULL,
+            total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
         )""",
         """CREATE TABLE IF NOT EXISTS customer_orders (
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -56,6 +73,15 @@ def init_db():
             order_total DECIMAL(12,2) NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (customer_id) REFERENCES users(id)
+        )""",
+        """CREATE TABLE IF NOT EXISTS customer_order_items (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            order_id BIGINT NOT NULL,
+            product_id BIGINT NOT NULL,
+            quantity INT NOT NULL,
+            unit_price DECIMAL(12,2) NOT NULL,
+            FOREIGN KEY (order_id) REFERENCES customer_orders(id) ON DELETE CASCADE,
+            FOREIGN KEY (product_id) REFERENCES products(id)
         )"""
     ]
     with engine.begin() as conn:
