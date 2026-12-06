@@ -18,7 +18,7 @@ def show_chart(fig):
         plot_bgcolor="#DEE1DD",
         font=dict(color="#28363D", family="Arial, sans-serif", size=15),
         title=dict(font=dict(color="#2F575D", size=20, family="Arial, sans-serif")),
-        legend=dict(font=dict(color="#28363D", size=14, family="Arial, sans-serif")),
+        legend=dict(font=dict(color="#28363D", size=15, family="Arial, sans-serif"), title=dict(font=dict(color="#28363D", size=15, family="Arial, sans-serif"))),
         margin=dict(l=28, r=24, t=62, b=28),
         colorway=["#6D9197", "#658B6F", "#2F575D", "#99AEAD", "#28363D", "#C4CDC1"],
     )
