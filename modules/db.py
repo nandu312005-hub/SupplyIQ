@@ -66,6 +66,15 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
         )""",
+        """CREATE TABLE IF NOT EXISTS purchase_order_items (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            purchase_order_id BIGINT NOT NULL,
+            product_id BIGINT NOT NULL,
+            quantity INT NOT NULL,
+            unit_cost DECIMAL(12,2) NOT NULL DEFAULT 0,
+            FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
+            FOREIGN KEY (product_id) REFERENCES products(id)
+        )""",
         """CREATE TABLE IF NOT EXISTS customer_orders (
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
             customer_id BIGINT NOT NULL,
@@ -87,3 +96,12 @@ def init_db():
     with engine.begin() as conn:
         for statement in statements:
             conn.execute(text(statement))
+        # Additive migrations for existing installations.
+        customer_columns = {row[0] for row in conn.execute(text(
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'customer_orders'"
+        )).fetchall()}
+        if "expected_delivery_date" not in customer_columns:
+            conn.execute(text("ALTER TABLE customer_orders ADD COLUMN expected_delivery_date DATE NULL"))
+        if "status_updated_at" not in customer_columns:
+            conn.execute(text("ALTER TABLE customer_orders ADD COLUMN status_updated_at TIMESTAMP NULL"))
