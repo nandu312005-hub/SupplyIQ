@@ -65,14 +65,53 @@ div[data-testid="stVerticalBlockBorderWrapper"] { background:rgba(222,225,221,.9
 a { color:#2F575D !important; font-weight:800 !important; text-decoration:underline !important; }
 hr { border-color:#99AEAD !important; }
 </style>
+
+/* Readability overrides: Streamlit alerts, login form and all small UI copy */
+[data-testid="stAlert"], [data-testid="stAlert"] > div,
+[data-testid="stAlert"] [data-testid="stAlertContent"],
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+  background:#C4CDC1 !important;
+  color:#28363D !important;
+  border-color:#6D9197 !important;
+  opacity:1 !important;
+}
+[data-testid="stAlert"] * {
+  color:#28363D !important;
+  -webkit-text-fill-color:#28363D !important;
+  font-size:16px !important;
+  line-height:1.55 !important;
+  font-weight:800 !important;
+  opacity:1 !important;
+}
+[data-testid="stAlert"] { border:2px solid #6D9197 !important; border-left:7px solid #658B6F !important; border-radius:12px !important; padding:12px 16px !important; }
+[data-testid="stMain"] .stMarkdown p,
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p,
+[data-testid="stMain"] label,
+[data-testid="stMain"] .stRadio label,
+[data-testid="stMain"] .stCheckbox label {
+  font-size:16px !important; line-height:1.55 !important; font-weight:750 !important;
+}
+[data-testid="stMain"] input,
+[data-testid="stMain"] textarea,
+[data-testid="stMain"] [data-baseweb="select"] div {
+  font-size:16px !important; font-weight:700 !important;
+}
+[data-testid="stMain"] button,
+[data-testid="stMain"] button p { font-size:16px !important; font-weight:850 !important; }
+[data-testid="stMain"] [data-baseweb="tab"] p { font-size:16px !important; font-weight:850 !important; }
+.supplyiq-login-title { color:#2F575D !important; font-size:44px !important; line-height:1.2 !important; font-weight:900 !important; text-align:center; }
+.supplyiq-login-subtitle { color:#28363D !important; font-size:19px !important; line-height:1.5 !important; font-weight:800 !important; text-align:center; }
+[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * { font-size:18px !important; font-weight:900 !important; }
+[data-testid="stMetricValue"] * { font-size:30px !important; }
+
 """, unsafe_allow_html=True)
 
 if "user" not in st.session_state:
     st.session_state.user = None
 
 def login_view():
-    st.markdown("<h1 style='text-align:center;color:#2F575D'>📦 SupplyIQ</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center;color:#28363D'>Smart Supply Chain Management Platform</p>", unsafe_allow_html=True)
+    st.markdown("<h1 class='supplyiq-login-title'>📦 SupplyIQ</h1>", unsafe_allow_html=True)
+    st.markdown("<p class='supplyiq-login-subtitle'>Smart Supply Chain Management Platform</p>", unsafe_allow_html=True)
     left, center, right = st.columns([1, 1.2, 1])
     with center:
         tab_login, tab_register = st.tabs(["Sign in", "Create customer account"])
