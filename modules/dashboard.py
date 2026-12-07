@@ -353,19 +353,50 @@ def render_customer(user):
             st.dataframe(available[["sku","name","category","unit_price","stock"]],use_container_width=True,hide_index=True)
             opts={f"{r.sku} — {r.name} (₹{float(r.unit_price):,.2f})":r for r in available.itertuples()}
             chosen=st.selectbox("Choose product",list(opts)); quantity=st.number_input("Quantity",min_value=1,max_value=10000,value=1,step=1)
-            if st.button("Place customer order",type="primary"):
-                item=opts[chosen]
+           
+            if st.button("Place customer order", type="primary"):
+                item = opts[chosen]
+                order_placed = False
+
                 with get_engine().begin() as conn:
-                    changed=conn.execute(text("""UPDATE inventory SET quantity=quantity-:qty
-                        WHERE product_id=:pid AND quantity>=:qty ORDER BY id LIMIT 1"""),
-                        {"qty":int(quantity),"pid":int(item.id)})
-                    if changed.rowcount==0: st.error("Insufficient stock. Refresh the catalogue and try again.")
-                    else:
-                        oid=conn.execute(text("""INSERT INTO customer_orders (customer_id,order_status,order_total)
-                            VALUES (:uid,'Placed',:total)"""),{"uid":user["id"],"total":float(item.unit_price)*int(quantity)}).lastrowid
-                        conn.execute(text("""INSERT INTO customer_order_items (order_id,product_id,quantity,unit_price)
-                            VALUES (:oid,:pid,:qty,:price)"""),{"oid":oid,"pid":int(item.id),"qty":int(quantity),"price":float(item.unit_price)})
-                        st.success(f"Order #{oid} placed."); st.rerun()
+                    changed = conn.execute(
+                        text("""UPDATE inventory SET quantity=quantity-:qty
+                            WHERE product_id=:pid AND quantity>=:qty
+                            ORDER BY id LIMIT 1"""),
+                        {"qty": int(quantity), "pid": int(item.id)}
+                    )
+
+                    if changed.rowcount > 0:
+                        oid = conn.execute(
+                            text("""INSERT INTO customer_orders
+                                (customer_id, order_status, order_total)
+                                VALUES (:uid, 'Placed', :total)"""),
+                            {
+                                "uid": user["id"],
+                                "total": float(item.unit_price) * int(quantity)
+                            }
+                        ).lastrowid
+
+                        conn.execute(
+                            text("""INSERT INTO customer_order_items
+                                (order_id, product_id, quantity, unit_price)
+                                VALUES (:oid, :pid, :qty, :price)"""),
+                            {
+                                "oid": oid,
+                                "pid": int(item.id),
+                                "qty": int(quantity),
+                                "price": float(item.unit_price)
+                            }
+                        )
+                        order_placed = True
+
+                # Transaction has committed before rerunning
+                if order_placed:
+                    st.success(f"Order #{oid} placed successfully!")
+                    st.rerun()
+                else:
+                    st.error("Insufficient stock. Refresh the catalogue and try again.")
+
     with history:
         if orders.empty: st.info("You have not placed any orders yet.")
         else:
