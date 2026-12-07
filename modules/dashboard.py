@@ -131,6 +131,9 @@ def render_super_admin_platform():
 
 def render_operations():
     st.subheader("Operations control centre")
+    if st.button("Refresh latest data", key="operations_refresh"):
+        st.rerun()
+    st.caption("Use Refresh latest data to load customer orders placed in other active sessions.")
     products = query_df("""SELECT p.id,p.sku,p.name,p.category,p.unit_price,p.reorder_level,
         COALESCE(SUM(i.quantity),0) AS stock
         FROM products p LEFT JOIN inventory i ON i.product_id=p.id
@@ -279,6 +282,9 @@ def render_operations():
 
 def render_analytics():
     st.subheader("Supply-chain analytics")
+    if st.button("Refresh latest data", key="analytics_refresh"):
+        st.rerun()
+    st.caption("Use Refresh latest data to load customer orders placed in other active sessions.")
     products=query_df("""SELECT p.id,p.name,p.category,p.reorder_level,COALESCE(SUM(i.quantity),0) stock
         FROM products p LEFT JOIN inventory i ON i.product_id=p.id
         GROUP BY p.id,p.name,p.category,p.reorder_level ORDER BY p.name""")
