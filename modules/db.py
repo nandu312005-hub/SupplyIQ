@@ -5,14 +5,24 @@ from sqlalchemy import create_engine, text
 @st.cache_resource
 def get_engine():
     try:
-        url = st.secrets.get("DATABASE_URL", os.getenv("DATABASE_URL", ""))
+        url = st.secrets["DATABASE_URL"]
     except Exception:
         url = os.getenv("DATABASE_URL", "")
-    if not url:
-        st.error("Database is not configured. Add DATABASE_URL to .streamlit/secrets.toml.")
-        st.stop()
-    return create_engine(url, pool_pre_ping=True, future=True)
 
+    if not url:
+        st.error("Database is not configured. Add DATABASE_URL to Streamlit Secrets.")
+        st.stop()
+
+    return create_engine(
+        url,
+        connect_args={
+            "ssl": {
+                "ca": "isrgrootx1.pem"
+            }
+        },
+        pool_pre_ping=True,
+        future=True
+    )
 def init_db():
     engine = get_engine()
     statements = [

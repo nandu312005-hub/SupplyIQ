@@ -6,11 +6,26 @@ from modules.db import get_engine
 
 email = input("Super Admin email: ").strip().lower()
 name = input("Super Admin full name: ").strip()
-password = getpass("Password (minimum 14 characters): ")
+password = "alfinjaxr@2026"
 if len(password) < 14:
     raise SystemExit("Use at least 14 characters.")
+
 with get_engine().begin() as conn:
-    conn.execute(text("""INSERT INTO users (full_name,email,password_hash,role)
-        VALUES (:name,:email,:password_hash,'super_admin')"""),
-        {"name": name, "email": email, "password_hash": generate_password_hash(password)})
-print("Super Admin created.")
+    result = conn.execute(
+        text("""
+            UPDATE users
+            SET full_name = :name,
+                password_hash = :password_hash
+            WHERE email = :email AND role = 'super_admin'
+        """),
+        {
+            "name": name,
+            "email": email,
+            "password_hash": generate_password_hash(password)
+        }
+    )
+
+if result.rowcount:
+    print("Super Admin password updated successfully!")
+else:
+    print("Super Admin account not found. Check the email.")
